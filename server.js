@@ -204,20 +204,24 @@ app.get("/my-courses/:userId", async (req, res) => {
 // LESSONS & PROGRESS
 // ======================================================
 app.get("/lessons/:courseId", async (req, res) => {
-  const { data } = await supabase
-    .from("lessons")
-    .select("*")
-    .eq("course_id", req.params.courseId)
-    .order("order_index");
+  try {
+    const { courseId } = req.params;
 
-  
-  if (error) {
-    console.error("Lessons fetch error:", error);
-    return res.status(400).json({ error: error.message });
+    const { data, error } = await supabase
+      .from("lessons")
+      .select("*")
+      .eq("course_id", courseId);
+
+    if (error) {
+      console.error("❌ Supabase lessons error:", error.message);
+      return res.status(500).json({ error: error.message });
+    }
+
+    res.json(data || []);
+  } catch (err) {
+    console.error("❌ Lessons API crash:", err);
+    res.status(500).json({ error: "Failed to load lessons" });
   }
-
-  console.log("Lessons for course", req.params.courseId, data.length);
-  res.json(data);
 });
 
 app.get("/progress/:userId/:courseId", async (req, res) => {
