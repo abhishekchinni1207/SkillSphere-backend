@@ -210,6 +210,13 @@ app.get("/lessons/:courseId", async (req, res) => {
     .eq("course_id", req.params.courseId)
     .order("order_index");
 
+  
+  if (error) {
+    console.error("Lessons fetch error:", error);
+    return res.status(400).json({ error: error.message });
+  }
+
+  console.log("Lessons for course", req.params.courseId, data.length);
   res.json(data);
 });
 
